@@ -1,0 +1,15 @@
+# Fichiers generes
+__pycache__/
+*.pyc
+.pio/
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+*.log
+Thumbs.db
+desktop.ini
+
+# Parametres locaux de VS Code a la racine (les taches de firmware/.vscode, elles, sont versionnees)
+/.vscode/

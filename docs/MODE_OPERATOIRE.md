@@ -1,0 +1,7 @@
+# Mode opératoire
+
+1. Brancher l'ESP32 en USB. Dans VS Code, ouvrir le dossier `firmware`, puis compiler et téléverser avec les boutons PlatformIO de la barre d'état. Les vérifications sont des tâches : Terminal > Exécuter la tâche > « Balise: vérifier la carte (COM9) » (adapter le port dans `firmware/.vscode/tasks.json`). Sans VS Code : `flash_et_verifier.bat COM9` ou, sans recompiler, `verifier.bat COM9`.
+2. Installer l'application : clic droit sur `install.ps1`, « Exécuter avec PowerShell » (aucun droit administrateur ; Python 3.10 à 3.14 requis). Le raccourci « Balise Drone » apparaît sur le Bureau. Désinstaller avec `uninstall.ps1`.
+3. Premier usage : dans l'application, choisir le port, « Se connecter », « Définir le mot de passe » (8 caractères au moins ; à conserver, aucun moyen de le retrouver, seulement de réinitialiser la carte). Se connecter en administrateur, régler le trigramme modèle et le numéro de série, « Écrire sur la carte », puis sceller les identifiants si la balise est définitive. Déclarer le même identifiant sur AlphaTango.
+4. L'émission réglementaire reste coupée tant que vous ne l'activez pas vous-même (niveau administrateur, bouton « Émission réglementaire… », avec confirmation). À n'activer qu'en conditions réelles de vol et après vérification de l'annexe de l'arrêté (voir DECISIONS.md D-02).
+5. Pour voir la balise sans émettre de trame réglementaire : bouton « Test radio neutre (30 s) », qui diffuse un réseau ouvert `BALISE-TEST-XXXX` sur le canal 6, à chercher dans la liste Wi-Fi d'un téléphone.

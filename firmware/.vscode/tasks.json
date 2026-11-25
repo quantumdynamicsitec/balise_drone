@@ -1,0 +1,147 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Balise: verifier la carte (COM9)",
+      "type": "process",
+      "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\..\\tools\\verify_board.py",
+        "COM9"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Balise: verifier la carte + test radio neutre (COM9)",
+      "type": "process",
+      "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\..\\tools\\verify_board.py",
+        "COM9",
+        "--radio"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Balise: lister les reseaux Wi-Fi BALISE (lecture seule)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "netsh wlan show networks mode=bssid | Select-String -Pattern 'BALISE' -Context 0,8"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Balise: test radio neutre puis scan Windows (T7)",
+      "type": "process",
+      "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\..\\tools\\t7_radio_scan.py",
+        "COM9"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Balise: installer l'application (install.ps1)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\..\\install.ps1"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Balise: autotest de l'application installee",
+      "type": "process",
+      "command": "${env:LOCALAPPDATA}\\BaliseDrone\\venv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\..\\app\\balise_drone.py",
+        "--selftest"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Balise: diagnostic de demarrage (COM9)",
+      "type": "process",
+      "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\..\\tools\\diag_port.py",
+        "COM9"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Balise: etat des interfaces Wi-Fi du PC (lecture seule)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "netsh wlan show interfaces; '--- reseaux visibles :'; netsh wlan show networks | Select-String -Pattern '^SSID' "
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Balise: test de fumee de l'interface (hors ecran)",
+      "type": "process",
+      "command": "${env:LOCALAPPDATA}\\BaliseDrone\\venv\\Scripts\\python.exe",
+      "args": [
+        "${workspaceFolder}\\..\\app\\balise_drone.py",
+        "--gui-smoke",
+        "${workspaceFolder}\\..\\docs\\img\\interface_smoke.png"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
