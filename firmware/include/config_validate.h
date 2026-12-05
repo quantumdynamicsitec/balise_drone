@@ -34,7 +34,7 @@ static inline int cfg_validate_kv(const char *k, const char *v) {
         return (cfg_parse_long(v, &n) && n >= 1 && n <= 13) ? 0 : -2;
     }
     if (!strcmp(k, "tx_power_dbm")) {
-        return (cfg_parse_long(v, &n) && n >= 2 && n <= 20) ? 0 : -2;
+        return (cfg_parse_long(v, &n) && n >= 2 && n <= 17) ? 0 : -2;
     }
     if (!strcmp(k, "trigger")) {
         return (!strcmp(v, "takeoff") || !strcmp(v, "fix")) ? 0 : -2;

@@ -17,6 +17,7 @@ extern "C" {
 #include "access.h"
 #include "ubx.h"
 #include "odid.h"
+#include "fc_link.h"
 }
 
 static const char *FW_VERSION = "0.4";
@@ -25,6 +26,31 @@ static Preferences prefs;
 static gate_t gate;
 static flight_t fl;
 static HardwareSerial GnssSerial(2);
+
+#ifdef FC_LINK
+// Lot 3 (option, -DFC_LINK) : ecoute du HEARTBEAT MAVLink du controleur de vol, en RECEPTION SEULE. L'etat « arme » n'est
+// qu'une information de diagnostic (status) : il ne change AUCUNE decision d'emission, qui reste fondee sur le GNSS (decollage
+// a l'arrete du 27/12/2019) et sur rf_enabled. TX1 est affecte a un GPIO libre non cable ; jamais GPIO9/10 (memoire flash).
+static const int FC_RX = 25, FC_TX_UNUSED = 26;
+static HardwareSerial FcSerial(1);
+static fc_parser_t fcp;
+static fc_state_t fcs;
+static fc_pos_state_t fps;
+static bool pos_from_fc = false;   // lot 4 : la position utilisee vient du controleur de vol (GNSS propre absent ou sans fix)
+static void fc_poll(int64_t now) {
+    while (FcSerial.available()) {
+        fc_heartbeat_t h;
+        if (fc_feed(&fcp, (uint8_t)FcSerial.read(), &h) == 1) fc_state_update(&fcs, &h, now);
+        fc_pos_update(&fps, &fcp, now);
+    }
+}
+static String fc_json(int64_t now) {
+    char b[96]; snprintf(b, sizeof b, ",\"fc_link\":%s,\"fc_armed\":%s,\"fc_pos\":%s", fc_link_alive(&fcs, now) ? "true" : "false", fc_armed_now(&fcs, now) ? "true" : "false", pos_from_fc ? "true" : "false");
+    return String(b);
+}
+#else
+static String fc_json(int64_t) { return String(); }
+#endif
 
 struct Cfg {
     bool rf_enabled; String manuf, model, serial; int channel, tx_dbm, period_ms, distance_m, to_speed, to_height, land_hold; String trigger;
@@ -40,6 +66,7 @@ static bool wifi_ready = false, flying = false, have_fix = false;
 // Etat de navigation (reel ou simule)
 static double lat = 0, lon = 0, speed = 0, course = 0, alt_msl = 0, geoid = 0, ground_alt = NAN, to_lat = 0, to_lon = 0, last_alt = NAN;
 static int64_t last_alt_t = 0; static double vz = 0;
+static int64_t own_fix_ms = -100000;               // dernier fix du GNSS propre de la balise
 static char fr_id[FR_ID_LEN + 1];
 
 // ---- JSON plat minimal ----
@@ -197,7 +224,7 @@ static ubx_parser_t ubxp;
 static void on_pvt(const ubx_pvt_t &p, int64_t now) {
     alt_msl = p.alt_msl_m; if (!isnan(last_alt) && now > last_alt_t) vz = p.vz_ms; last_alt = alt_msl; last_alt_t = now;
     have_fix = p.valid != 0;
-    if (have_fix) { lat = p.lat; lon = p.lon; speed = p.speed_ms; course = p.course; navigation_step(now); }
+    if (have_fix) { own_fix_ms = now; lat = p.lat; lon = p.lon; speed = p.speed_ms; course = p.course; navigation_step(now); }
 }
 static String gline;
 static void gnss_poll() {
@@ -213,7 +240,7 @@ static void gnss_poll() {
                     last_alt = alt_msl; last_alt_t = now; } }
                 if (r.type == 'R') {
                     have_fix = r.valid && !isnan(r.lat) && !isnan(r.lon);
-                    if (have_fix) { lat = r.lat; lon = r.lon; speed = isnan(r.speed_ms) ? 0 : r.speed_ms; course = isnan(r.course) ? 0 : r.course; navigation_step(now); }
+                    if (have_fix) { own_fix_ms = now; lat = r.lat; lon = r.lon; speed = isnan(r.speed_ms) ? 0 : r.speed_ms; course = isnan(r.course) ? 0 : r.course; navigation_step(now); }
                 }
             }
             gline = "";
@@ -221,14 +248,32 @@ static void gnss_poll() {
     }
 }
 
+#ifdef FC_LINK
+// Lot 4 : position du controleur de vol, utilisee seulement si le GNSS propre n'a pas de fix depuis plus de 2 s. Meme chemin que le GNSS
+// (navigation_step), donc memes decisions : detection du decollage puis porte d'emission, qui exige toujours rf_enabled et une session close.
+static void fc_position_step(int64_t now) {
+    static int64_t last_step = 0;
+    if (sim_until) { pos_from_fc = false; return; }
+    fc_fix_t f;
+    if (now - own_fix_ms > 2000 && fc_pos_get(&fps, now, &f)) {
+        lat = f.lat; lon = f.lon; speed = f.speed_ms; course = f.course_deg;
+        alt_msl = f.alt_msl_m; vz = f.vz_up_ms; last_alt = alt_msl; last_alt_t = now;
+        have_fix = true; pos_from_fc = true;
+        if (now - last_step >= 200) { last_step = now; navigation_step(now); }
+    } else if (pos_from_fc) {
+        pos_from_fc = false; have_fix = false;          // position du controleur perdue : plus de fix
+    }
+}
+#endif
+
 // ---- commandes ----
 static void mac_suffix(char out[5]) { uint8_t m[6]; WiFi.macAddress(m); snprintf(out, 5, "%02X%02X", m[4], m[5]); }
 static void cmd_status(int64_t now) {
     uint8_t m[6]; WiFi.macAddress(m);
-    Serial.printf("{\"ok\":true,\"fw\":\"%s\",\"schema\":%d,\"rf_enabled\":%s,\"emission\":\"inhibee\",\"mac\":\"%02x:%02x:%02x:%02x:%02x:%02x\",\"chip\":\"%s\",\"flying\":%s,\"fix\":%s,\"session\":%s,\"sim\":%s,\"emitted\":%u,\"blocked_rf\":%u,\"blocked_session\":%u,\"blocked_gnss\":%u,\"blocked_sim\":%u,\"radio_test\":%s,\"admin\":%s,\"sealed\":%s,\"password_set\":%s}\n",
+    Serial.printf("{\"ok\":true,\"fw\":\"%s\",\"schema\":%d,\"rf_enabled\":%s,\"emission\":\"inhibee\",\"mac\":\"%02x:%02x:%02x:%02x:%02x:%02x\",\"chip\":\"%s\",\"flying\":%s,\"fix\":%s,\"session\":%s,\"sim\":%s,\"emitted\":%u,\"blocked_rf\":%u,\"blocked_session\":%u,\"blocked_gnss\":%u,\"blocked_sim\":%u,\"radio_test\":%s,\"admin\":%s,\"sealed\":%s,\"password_set\":%s%s}\n",
         FW_VERSION, CFG_SCHEMA_VERSION, cfg.rf_enabled ? "true" : "false", m[0], m[1], m[2], m[3], m[4], m[5], ESP.getChipModel(),
         flying ? "true" : "false", have_fix ? "true" : "false", gate_session_active(&gate, now) ? "true" : "false", sim_until ? "true" : "false",
-        gate.emitted, gate.blocked_rf, gate.blocked_session, gate.blocked_gnss, gate.blocked_sim, radio_test_until ? "true" : "false", admin_level ? "true" : "false", sealed ? "true" : "false", have_pw ? "true" : "false");
+        gate.emitted, gate.blocked_rf, gate.blocked_session, gate.blocked_gnss, gate.blocked_sim, radio_test_until ? "true" : "false", admin_level ? "true" : "false", sealed ? "true" : "false", have_pw ? "true" : "false", fc_json(now).c_str());
 }
 static void cmd_preview(const String &l) {
     String manuf, model, serial, macs; double la = 0, lo = 0, alt = 0, h = 0, tla = 0, tlo = 0, sp = 0, co = 0, sq = 0, ts = 0;
@@ -297,6 +342,10 @@ void setup() {
     load_cfg();
     ubx_init(&ubxp);
     GnssSerial.begin(9600, SERIAL_8N1, GNSS_RX, GNSS_TX);
+#ifdef FC_LINK
+    fc_init(&fcp, 1); fc_state_init(&fcs); fc_pos_init(&fps);
+    FcSerial.begin(57600, SERIAL_8N1, FC_RX, FC_TX_UNUSED);
+#endif
     WiFi.mode(WIFI_OFF);
     delay(200);
     Serial.printf("{\"event\":\"boot\",\"fw\":\"%s\"}\n", FW_VERSION);
@@ -332,6 +381,10 @@ void loop() {
         line = "";
     }
     gnss_poll();
+#ifdef FC_LINK
+    fc_poll(now);
+    fc_position_step(now);
+#endif
     if (admin_level && now - admin_since > 600000 && !gate_session_active(&gate, now)) admin_level = false;   // session admin : 10 min sans battement
     if (admin_level && gate_session_active(&gate, now)) admin_since = now;
     if (sim_until && (int32_t)((uint32_t)now - sim_until) >= 0) { sim_until = 0; gate.sim_active = 0; have_fix = false; Serial.println("{\"event\":\"sim_end\"}"); }

@@ -62,3 +62,10 @@ Sur la carte (firmware 0.4, compilation : RAM 13,7 %, flash 57,9 % ; téléverse
 Mesure préventive : une commande `odid_preview` complète dépasse la taille par défaut du tampon de réception série ; il a été porté à 2048 octets et la longueur de ligne acceptée à 1536 avant l'essai. Je n'ai pas testé le comportement avec l'ancienne taille.
 Deux tests de plus (`tests/test_verify.py`, émulateur `OdidBoard`) montrent que la vérification détecte une trame altérée, une valeur invalide acceptée et une émission déclenchée par erreur.
 Limites : la carte et la référence partagent mon interprétation de la bibliothèque Open Drone ID ; cet accord prouve que le port en C est fidèle au cœur Python, pas que les octets sont conformes ni interopérables. Aucun récepteur (application Open Drone ID) n'a été utilisé : cela exigerait d'émettre, ce que le cadrage interdit pendant les essais.
+
+## Lot 3 : décodeur MAVLink (`fc_link.c`)
+Sans pymavlink (environnement isolé) : `python3 -I -B -m unittest discover -s tests -p "test_fclink.py"` ; les deux tests contre pymavlink sont alors ignorés. Avec pymavlink (installé dans le site utilisateur, que `-I` ignore) : `python3 -B -m unittest discover -s tests -p "test_fclink.py" -v`. Le test compile lui-même `tests/c_fclink.c` et `firmware/src/fc_link.c` avec `gcc -std=c99 -Wall -Wextra -Werror`. La syntaxe de `main.cpp` avec et sans `-DFC_LINK` se vérifie avec `g++ -fsyntax-only` et des bouchons Arduino (non fournis dans le dépôt) ; la compilation réelle passe par PlatformIO.
+
+
+## Lot 4 : position du contrôleur de vol (`fc_link.c`, classe `FcPositionC` de `tests/test_fclink.py`)
+Même commande que le lot 3 : `python3 -B -m unittest tests.test_fclink -v` (22 tests ; 18 sans pymavlink). Le banc `tests/c_fclink.c` accepte les commandes `G` (octets et instant), `R` (lecture de la position) et `Z` (remise à zéro). Le test de comparaison tire 300 positions au hasard en MAVLink 1 et 2 et compare avec pymavlink latitude, longitude, altitudes, vitesse verticale, cap et vitesse horizontale.

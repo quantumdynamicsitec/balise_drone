@@ -10,7 +10,7 @@ Identifiant. Format de 30 caractères : trigramme constructeur, trigramme modèl
 
 Contenu de l'élément propriétaire (OUI 6A:5C:35, type 0x01, TLV 1 à 11, coordonnées multipliées par 10^5). Source : le cadrage du projet, non recoupée dans le texte de l'annexe. À confirmer (D-02).
 
-Puissance. Cadrage : PIRE au plus 20 dBm. À confirmer.
+Puissance. Cadrage : PIRE au plus 20 dBm, à confirmer dans l'arrêté. Table de l'ANFR (annexe 7 du TNRBF, édition AFP 2023, lue) : 100 mW de p.i.r.e. dans 2400-2483,5 MHz pour la transmission de données large bande (https://www.anfr.fr/fileadmin/mediatheque/documents/PMR/Table-SRD_FR.pdf). La puissance configurable est conduite et la PIRE ajoute le gain d'antenne : plafond de 17 dBm conduits (D-23).
 
 Obligation d'équipement. Les aéronefs de plus de 800 g sont concernés, sauf exemptions (recoupement : note DSAC 21-001, première page ; décret 2019-1114 : https://technical-regulation-information-system.ec.europa.eu/en/notification/18057/text/F/FR).
 
