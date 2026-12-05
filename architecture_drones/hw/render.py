@@ -1,4 +1,4 @@
-"""Schemas generes par programme (SVG) a partir du modele : cablage des signaux, alimentation, brochage."""
+"""Schemas SVG du modele : cablage des signaux, alimentation, brochage."""
 from __future__ import annotations
 import html
 from . import checks
@@ -6,9 +6,9 @@ from . import checks
 CW = 6.2                      # largeur moyenne d'un caractere a 11,5 px
 COL = {"UART": "#2563eb", "I2C": "#15803d", "PWM": "#c2410c", "POWER": "#b91c1c", "SPI": "#7c3aed", "CSI": "#0e7490", "PCIE": "#a16207"}
 INK, QUIET, LINE = "#1f2937", "#6b7280", "#374151"
-FRIENDLY = {"GPS": "UART GPS", "RC": "UART commande (ELRS MAVLink)", "CMP": "UART compagnon",
-            "LORA": "UART carte LoRa", "USB_PI2": "liaison USB", "BAL_FC": "UART MAVLink balise (position)",
-            "PWM_MOT": "PWM moteur", "MOT_PH": "moteur, 3 phases", "IMU_SPI": "IMU", "CAM_CSI": "camera, ruban CSI", "AIH_PCIE": "Hailo, ruban PCIe", "PWM_S1": "PWM servo 1", "PWM_S2": "PWM servo 2", "PWM_S3": "PWM servo 3", "PWM_S4": "PWM servo 4", "PWM_S5": "PWM servo 5"}
+FRIENDLY = {"GPS": "UART GPS", "RC": "UART commande (ELRS)", "CMP": "UART compagnon",
+            "LORA": "UART LoRa", "USB_PI2": "liaison USB", "BAL_FC": "UART balise (position)",
+            "PWM_MOT": "PWM moteur", "MOT_PH": "3 phases", "IMU_SPI": "SPI interne", "CAM_CSI": "camera (CSI)", "AIH_PCIE": "Hailo (PCIe)", "PWM_S1": "PWM servo 1", "PWM_S2": "PWM servo 2", "PWM_S3": "PWM servo 3", "PWM_S4": "PWM servo 4", "PWM_S5": "PWM servo 5"}
 
 PIN_FUNCS = {
     "GPIO25": "UART1 RX (MAVLink, position)", "GPIO2": "voyant integre",
@@ -72,21 +72,41 @@ def _edges(design):
             base = net.name.replace("_TX", "").replace("_RX", "").replace("_SDA", "").replace("_SCL", "")
             base = FRIENDLY.get(base, base)
             if k == "I2C":
-                base = "I2C (boussole, capteurs)" if "GPS1" in key else "I2C"
+                base = "I2C"
             if not e["name"]:
                 e["name"] = base
-            if net.proto and net.proto not in e["protos"] and net.proto not in ("PWM", "I2C"):
+            if net.proto and net.proto not in e["protos"] and net.proto not in ("PWM", "I2C") and k in ("UART",):
                 e["protos"].append(net.proto)
     return E
+
+
+def _group_servos(design, E):
+    """Un seul bloc « Servos » et un seul lien PWM, a la place d'un lien par servo."""
+    servos = sorted(r for r in design.parts if r.startswith("SRV"))
+    merged = {}
+    for key, e in E.items():
+        a, b, k = key
+        a, b = ("SRVS" if r.startswith("SRV") else r for r in (a, b))
+        merged.setdefault((*sorted((a, b)), k), e)
+    for key, e in merged.items():
+        if "SRVS" in key[:2]:
+            e["name"] = "PWM servos"
+    return servos, merged
 
 
 def signal_svg(design):
     boxes = {}
     for ref, (x, y, w, h) in design.layout.items():
-        if ref in design.parts:
+        if ref in design.parts and not ref.startswith("SRV"):
             boxes[ref] = _box(design.parts[ref], x, y, w)
-    # ne dessiner que les pieces ayant un lien de signal, plus la batterie n'y figure pas
     E = _edges(design)
+    servos, E = _group_servos(design, E)
+    if servos:
+        names = [design.parts[r].label.replace("Servo ", "").replace("de ", "").replace("aileron gauche", "aileron").replace("aileron droit", "aileron") for r in servos]
+        names = list(dict.fromkeys(names))
+        x0 = design.layout[servos[0]][0]
+        grp = _box(type("G", (), {"ref": "SRVS", "label": f"Servos ({len(servos)})", "role": ", ".join(names), "optional": False})(), x0, 250, design.layout[servos[0]][2])
+        boxes["SRVS"] = grp
     used = {r for k in E for r in k[:2]}
     boxes = {r: b for r, b in boxes.items() if r in used}
     sides = {}
@@ -116,7 +136,7 @@ def signal_svg(design):
             else:
                 point[(i, ref)] = (bx["x"] + bx["w"] * (k + 1) / (n + 1), bx["y"] + (bx["h"] if s == "B" else 0), k, n)
     W = max(b["x"] + b["w"] for b in boxes.values()) + 30
-    H = max(b["y"] + b["h"] for b in boxes.values()) + 90
+    H = max(b["y"] + b["h"] for b in boxes.values()) + 80
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="{esc(design.title)} : cablage des signaux">',
            '<rect width="100%" height="100%" fill="#ffffff"/>',
            f'<text x="24" y="24" font-size="15" font-weight="600" fill="{INK}">{esc(design.title)} : cablage des signaux</text>']
@@ -162,7 +182,7 @@ def signal_svg(design):
         out.append(f'<rect x="{cx - w / 2:.1f}" y="{cy - 10:.1f}" width="{w:.1f}" height="13" fill="#ffffff" fill-opacity="0.9"/>')
         out.append(f'<text x="{cx:.1f}" y="{cy:.1f}" font-size="11" text-anchor="middle" fill="{INK}">{esc(t)}</text>')
         geo["labels"].append((cx - w / 2, cy - 10, w, 13, t))
-    ly = H - 56
+    ly = H - 52
     x = 24
     present = {e["kind"] for e in E.values()}
     for name, kind in (("UART", "UART"), ("I2C", "I2C"), ("PWM", "PWM"), ("SPI", "SPI"), ("CSI", "CSI"), ("PCIe", "PCIE"), ("puissance", "POWER")):
@@ -171,8 +191,7 @@ def signal_svg(design):
         out.append(f'<line x1="{x}" y1="{ly}" x2="{x + 28}" y2="{ly}" stroke="{COL[kind]}" stroke-width="1.8"/><text x="{x + 34}" y="{ly + 4}" font-size="11" fill="{INK}">{name}</text>')
         x += 90
     out.append(f'<line x1="{x}" y1="{ly}" x2="{x + 28}" y2="{ly}" stroke="{LINE}" stroke-width="1.8" stroke-dasharray="6 4"/><text x="{x + 34}" y="{ly + 4}" font-size="11" fill="{INK}">option</text>')
-    out.append(f'<text x="24" y="{H - 30}" font-size="11" fill="{QUIET}">Masse commune en etoile, non dessinee. Alimentation : voir le schema d\'alimentation. Cablage vu en croix : TX d\'un cote sur RX de l\'autre.</text>')
-    out.append(f'<text x="24" y="{H - 14}" font-size="11" fill="{QUIET}">Genere par programme (hw/render.py) a partir de hw/model.py ; les pieces en pointille sont optionnelles.</text>')
+    out.append(f'<text x="24" y="{H - 22}" font-size="11" fill="{QUIET}">Masse commune en etoile, non dessinee. Alimentation : voir le schema d\'alimentation. UART croises : TX d\'un cote sur RX de l\'autre.</text>')
     out.append("</svg>")
     return "\n".join(out), geo
 
@@ -186,19 +205,19 @@ def power_svg(design):
     y = 56
     placed = []
     for net, src_ref, src, loads in rail_rows:
-        lines = [f"{p.ref}  {p.i_typ_a:.2f} A moy., {p.i_peak_a:.2f} A pointe" + (" (option)" if p.optional else "") for p, _ in loads]
+        lines = [f"{p.ref}   {p.i_typ_a:.2f} A".replace(".", ",") + (" (option)" if p.optional else "") for p, _ in loads]
         typ = sum(p.i_typ_a for p, _ in loads)
         peak = sum(p.i_peak_a for p, _ in loads)
         h = 52 + 15 * len(lines) + 20
         placed.append((net, src_ref, src, lines, typ, peak, y, h))
         y += h + 20
     H = max(y + 60, 260)
-    W = 920
+    W = 960
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="{esc(design.title)} : alimentation">',
            '<rect width="100%" height="100%" fill="#ffffff"/>',
            f'<text x="24" y="24" font-size="15" font-weight="600" fill="{INK}">{esc(design.title)} : distribution de l\'alimentation</text>']
     vb_net, vb_src_ref, vb_src, vb_loads = vb
-    vb_lines = [f"{p.ref}  {p.i_typ_a:.2f} A moy., {p.i_peak_a:.2f} A pointe" for p, _ in vb_loads]
+    vb_lines = [f"{p.ref}   {p.i_typ_a:.2f} A".replace(".", ",") for p, _ in vb_loads]
     vb_h = 52 + 15 * len(vb_lines) + 10
     vb_y = 56
     out.append(f'<rect x="{x_bat}" y="{vb_y}" width="{colw}" height="70" rx="8" fill="#fef2f2" stroke="{COL["POWER"]}" stroke-width="1.4"/>')
@@ -206,22 +225,22 @@ def power_svg(design):
         out.append(f'<text x="{x_bat + 8}" y="{vb_y + 20 + 15 * i}" font-size="{12 if i == 0 else 11}" font-weight="{600 if i == 0 else 400}" fill="{INK if i == 0 else QUIET}">{esc(t)}</text>')
     out.append(f'<rect x="{x_vb}" y="{vb_y}" width="260" height="{vb_h}" rx="8" fill="#fff7ed" stroke="{COL["POWER"]}" stroke-width="1.4"/>')
     out.append(f'<text x="{x_vb + 8}" y="{vb_y + 20}" font-size="12" font-weight="600" fill="{INK}">Reseau VBAT</text>')
-    out.append(f'<text x="{x_vb + 8}" y="{vb_y + 36}" font-size="11" fill="{QUIET}">Batterie : {vb_src.cap_a:.0f} A admis (hypothese)</text>')
+    out.append(f'<text x="{x_vb + 8}" y="{vb_y + 36}" font-size="11" fill="{QUIET}">Batterie : {vb_src.cap_a:.0f} A max.</text>')
     for i, t in enumerate(vb_lines):
         out.append(f'<text x="{x_vb + 8}" y="{vb_y + 54 + 15 * i}" font-size="11" fill="{INK}">{esc(t)}</text>')
     out.append(f'<path d="M{x_bat + colw} {vb_y + 35}H{x_vb}" stroke="{COL["POWER"]}" stroke-width="2" fill="none"/>')
     for (net, src_ref, src, lines, typ, peak, y0, h) in placed:
         ok = peak <= src.cap_a and typ <= checks.DERATE * src.cap_a
+        tot_t, tot_p = f"{typ:.2f}".replace(".", ","), f"{peak:.2f}".replace(".", ",")
         out.append(f'<rect x="{x_rail}" y="{y0}" width="340" height="{h}" rx="8" fill="#f9fafb" stroke="{COL["POWER"] if ok else "#7f1d1d"}" stroke-width="{1.4 if ok else 2.4}"/>')
         out.append(f'<text x="{x_rail + 8}" y="{y0 + 20}" font-size="12" font-weight="600" fill="{INK}">{esc(net.name)} : {src.level:g} V</text>')
-        out.append(f'<text x="{x_rail + 8}" y="{y0 + 36}" font-size="11" fill="{QUIET}">Source {esc(src_ref)}, {src.cap_a:.1f} A admis (hypothese)</text>')
+        out.append(f'<text x="{x_rail + 8}" y="{y0 + 36}" font-size="11" fill="{QUIET}">Source {esc(src_ref)}, {src.cap_a:.1f} A max.</text>')
         for i, t in enumerate(lines):
             out.append(f'<text x="{x_rail + 8}" y="{y0 + 54 + 15 * i}" font-size="11" fill="{INK}">{esc(t)}</text>')
-        out.append(f'<text x="{x_rail + 8}" y="{y0 + h - 8}" font-size="11" font-weight="600" fill="{INK if ok else "#7f1d1d"}">Total : {typ:.2f} A moyens, {peak:.2f} A en pointe</text>')
+        out.append(f'<text x="{x_rail + 8}" y="{y0 + h - 8}" font-size="11" font-weight="600" fill="{INK if ok else "#7f1d1d"}">Total : {tot_t} A, pointe {tot_p} A</text>')
         out.append(f'<path d="M{x_vb + 260} {vb_y + 30}H{x_rail - 20}V{y0 + 28}H{x_rail}" stroke="{COL["POWER"]}" stroke-width="1.6" fill="none"/>')
         out.append(f'<text x="{x_rail - 24}" y="{y0 + 22}" font-size="11" text-anchor="end" fill="{INK}">via {esc(src_ref)}</text>')
-    out.append(f'<text x="24" y="{H - 30}" font-size="11" fill="{QUIET}">Courants issus d\'hypotheses a confirmer sur fiche ; regle : moyenne sous 70 % de la capacite, pointe sous la capacite.</text>')
-    out.append(f'<text x="24" y="{H - 14}" font-size="11" fill="{QUIET}">Genere par programme (hw/render.py) a partir de hw/model.py. Masse commune en etoile.</text>')
+    out.append(f'<text x="24" y="{H - 22}" font-size="11" fill="{QUIET}">Courants a confirmer sur fiche. Regle : moyenne sous 70 % de la capacite, pointe sous la capacite. Masse commune en etoile.</text>')
     out.append("</svg>")
     return "\n".join(out)
 
@@ -268,7 +287,6 @@ def pinout_svg(design, ref):
     for n in notes:
         out.append(f'<text x="24" y="{y}" font-size="11" fill="{QUIET}">{esc(n)}</text>')
         y += 18
-    out.append(f'<text x="24" y="{H - 14}" font-size="11" fill="{QUIET}">Genere par programme (hw/render.py) a partir de hw/model.py.</text>')
     out.append("</svg>")
     return "\n".join(out)
 
@@ -310,7 +328,6 @@ def system_svg():
         out.append(f'<text x="{x + 10}" y="{y + 22}" font-size="12.5" font-weight="600" fill="{INK}">{esc(title)}</text>')
         for i, t in enumerate(lines):
             out.append(f'<text x="{x + 10}" y="{y + 46 + 18 * i}" font-size="11" fill="{QUIET}">{esc(t)}</text>')
-    out.append(f'<text x="24" y="{H - 30}" font-size="11" fill="{QUIET}">Puissances conduites reglees ; limites et marges dans out/controles.md. Antennes supposees de 2 dBi (a mesurer).</text>')
-    out.append(f'<text x="24" y="{H - 14}" font-size="11" fill="{QUIET}">Genere par programme (hw/render.py). Aucune liaison reglementaire n\'est emise pendant le developpement.</text>')
+    out.append(f'<text x="24" y="{H - 22}" font-size="11" fill="{QUIET}">Puissances conduites reglees ; limites et marges dans out/controles.md. Antennes supposees de 2 dBi (a mesurer).</text>')
     out.append("</svg>")
     return "\n".join(out)
