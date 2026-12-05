@@ -1,0 +1,577 @@
+{
+  "drone": "D1",
+  "titre": "Drone 1 (reconnaissance, SCOUT)",
+  "pieces": {
+    "BAT": {
+      "designation": "Batterie LiPo 6S 5000 mAh",
+      "role": "energie",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "ESC1": {
+      "designation": "Variateur moteur (ESC) 60 A",
+      "role": "propulsion",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "MOT1": {
+      "designation": "Moteur brushless (helice)",
+      "role": "propulsion",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": "Courant porte par le variateur ; chiffres a confirmer sur la fiche du moteur retenu."
+    },
+    "IMU1": {
+      "designation": "IMU ICM-42688P (integree au controleur de vol)",
+      "role": "acceleration et rotation, obligatoire au vol",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": "Puce lue sur la page ArduPilot de la SpeedyBee F405 Wing ; liaison SPI interne a la carte."
+    },
+    "FC1": {
+      "designation": "SpeedyBee F405 Wing (ArduPilot)",
+      "role": "controleur de vol",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": "Numerotation SERIALn a confirmer (hw/model.py, FC_SERIAL)."
+    },
+    "BECS": {
+      "designation": "BEC servos 5 V",
+      "role": "alimentation servos",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "GPS1": {
+      "designation": "GPS u-blox M10 + boussole",
+      "role": "positionnement du pilote automatique",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "RX1": {
+      "designation": "Recepteur ELRS 2,4 GHz",
+      "role": "commande radio",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "PIT1": {
+      "designation": "Capteur de vitesse air MS4525DO + pitot",
+      "role": "vitesse air",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "BAL1": {
+      "designation": "Balise ESP32 (signalement)",
+      "role": "signalement electronique",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": "GPIO2 : voyant integre. Position : celle du controleur de vol (decision A-08, lot 4), sans GNSS propre."
+    },
+    "LORA1": {
+      "designation": "Heltec WiFi LoRa 32 V3 (liaison inter-drones)",
+      "role": "liaison LoRa 869,525 MHz",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "SRV1": {
+      "designation": "Servo aileron gauche",
+      "role": "gouverne",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "SRV2": {
+      "designation": "Servo aileron droit",
+      "role": "gouverne",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "SRV3": {
+      "designation": "Servo profondeur",
+      "role": "gouverne",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "SRV4": {
+      "designation": "Servo direction",
+      "role": "gouverne",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "CONV1": {
+      "designation": "Convertisseur 6S vers 5,1 V 5 A (compagnon)",
+      "role": "alimentation compagnon",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": ""
+    },
+    "PI1": {
+      "designation": "Raspberry Pi 5 (compagnon)",
+      "role": "perception et planification",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": "Courants du Pi 5 avec le AI HAT+ en charge : hypothese a mesurer."
+    },
+    "CAM1": {
+      "designation": "Camera MIPI IMX219 (1080p)",
+      "role": "vision pour l'IA",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": "Alimentee par le connecteur CSI du Pi ; hypothese de budget du 25 novembre."
+    },
+    "AIH1": {
+      "designation": "AI HAT+ (Hailo-8L)",
+      "role": "acceleration de l'IA",
+      "optionnelle": false,
+      "statut_valeurs": "hypothese",
+      "note": "Alimentee par le Pi : son courant est compte dans celui du Pi 5."
+    }
+  },
+  "reseaux": [
+    {
+      "nom": "VBAT",
+      "type": "power",
+      "protocole": "",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "BAT",
+          "V+"
+        ],
+        [
+          "ESC1",
+          "V_IN"
+        ],
+        [
+          "FC1",
+          "VBAT"
+        ],
+        [
+          "BECS",
+          "V_IN"
+        ],
+        [
+          "CONV1",
+          "V_IN"
+        ]
+      ]
+    },
+    {
+      "nom": "5V_AV",
+      "type": "power",
+      "protocole": "",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "5V_OUT"
+        ],
+        [
+          "GPS1",
+          "V"
+        ],
+        [
+          "RX1",
+          "V"
+        ],
+        [
+          "PIT1",
+          "V"
+        ],
+        [
+          "BAL1",
+          "VIN"
+        ]
+      ]
+    },
+    {
+      "nom": "5V_SRV",
+      "type": "power",
+      "protocole": "",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "BECS",
+          "V_OUT"
+        ],
+        [
+          "FC1",
+          "SRV_PWR"
+        ],
+        [
+          "SRV1",
+          "V"
+        ],
+        [
+          "SRV2",
+          "V"
+        ],
+        [
+          "SRV3",
+          "V"
+        ],
+        [
+          "SRV4",
+          "V"
+        ]
+      ]
+    },
+    {
+      "nom": "5V_CMP",
+      "type": "power",
+      "protocole": "",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "CONV1",
+          "V_OUT"
+        ],
+        [
+          "PI1",
+          "V"
+        ],
+        [
+          "LORA1",
+          "V"
+        ]
+      ]
+    },
+    {
+      "nom": "GPS_TX",
+      "type": "signal",
+      "protocole": "u-blox UBX",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "GPS1",
+          "UART_TX"
+        ],
+        [
+          "FC1",
+          "UART_GPS_RX"
+        ]
+      ]
+    },
+    {
+      "nom": "GPS_RX",
+      "type": "signal",
+      "protocole": "u-blox UBX",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "UART_GPS_TX"
+        ],
+        [
+          "GPS1",
+          "UART_RX"
+        ]
+      ]
+    },
+    {
+      "nom": "I2C_SDA",
+      "type": "signal",
+      "protocole": "I2C",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "I2C_SDA"
+        ],
+        [
+          "GPS1",
+          "SDA"
+        ],
+        [
+          "PIT1",
+          "SDA"
+        ]
+      ]
+    },
+    {
+      "nom": "I2C_SCL",
+      "type": "signal",
+      "protocole": "I2C",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "I2C_SCL"
+        ],
+        [
+          "GPS1",
+          "SCL"
+        ],
+        [
+          "PIT1",
+          "SCL"
+        ]
+      ]
+    },
+    {
+      "nom": "RC_TX",
+      "type": "signal",
+      "protocole": "MAVLink 2 (ELRS), 460800",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "RX1",
+          "UART_TX"
+        ],
+        [
+          "FC1",
+          "UART_RC_RX"
+        ]
+      ]
+    },
+    {
+      "nom": "RC_RX",
+      "type": "signal",
+      "protocole": "MAVLink 2 (ELRS), 460800",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "UART_RC_TX"
+        ],
+        [
+          "RX1",
+          "UART_RX"
+        ]
+      ]
+    },
+    {
+      "nom": "CMP_TX",
+      "type": "signal",
+      "protocole": "MAVLink 2, 460800",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "PI1",
+          "UART0_TX"
+        ],
+        [
+          "FC1",
+          "UART_CMP_RX"
+        ]
+      ]
+    },
+    {
+      "nom": "CMP_RX",
+      "type": "signal",
+      "protocole": "MAVLink 2, 460800",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "UART_CMP_TX"
+        ],
+        [
+          "PI1",
+          "UART0_RX"
+        ]
+      ]
+    },
+    {
+      "nom": "LORA_TX",
+      "type": "signal",
+      "protocole": "MAVLink 2 TUNNEL, 115200",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "LORA1",
+          "GPIO6"
+        ],
+        [
+          "PI1",
+          "UART2_RX"
+        ]
+      ]
+    },
+    {
+      "nom": "LORA_RX",
+      "type": "signal",
+      "protocole": "MAVLink 2 TUNNEL, 115200",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "PI1",
+          "UART2_TX"
+        ],
+        [
+          "LORA1",
+          "GPIO5"
+        ]
+      ]
+    },
+    {
+      "nom": "CAM_CSI",
+      "type": "signal",
+      "protocole": "MIPI CSI-2",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "PI1",
+          "CSI"
+        ],
+        [
+          "CAM1",
+          "CSI"
+        ]
+      ]
+    },
+    {
+      "nom": "AIH_PCIE",
+      "type": "signal",
+      "protocole": "PCIe 2.0 x1",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "PI1",
+          "PCIE"
+        ],
+        [
+          "AIH1",
+          "PCIE"
+        ]
+      ]
+    },
+    {
+      "nom": "BAL_FC",
+      "type": "signal",
+      "protocole": "MAVLink 2, 57600",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "UART_BAL_TX"
+        ],
+        [
+          "BAL1",
+          "GPIO25"
+        ]
+      ]
+    },
+    {
+      "nom": "PWM_MOT",
+      "type": "signal",
+      "protocole": "PWM",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "PWM_MOT"
+        ],
+        [
+          "ESC1",
+          "SIG"
+        ]
+      ]
+    },
+    {
+      "nom": "MOT_PH",
+      "type": "signal",
+      "protocole": "puissance",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "ESC1",
+          "PHASES"
+        ],
+        [
+          "MOT1",
+          "PHASES"
+        ]
+      ]
+    },
+    {
+      "nom": "IMU_SPI",
+      "type": "signal",
+      "protocole": "SPI, interne a la carte",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "SPI_IMU"
+        ],
+        [
+          "IMU1",
+          "SPI"
+        ]
+      ]
+    },
+    {
+      "nom": "PWM_S1",
+      "type": "signal",
+      "protocole": "PWM",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "PWM_S1"
+        ],
+        [
+          "SRV1",
+          "SIG"
+        ]
+      ]
+    },
+    {
+      "nom": "PWM_S2",
+      "type": "signal",
+      "protocole": "PWM",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "PWM_S2"
+        ],
+        [
+          "SRV2",
+          "SIG"
+        ]
+      ]
+    },
+    {
+      "nom": "PWM_S3",
+      "type": "signal",
+      "protocole": "PWM",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "PWM_S3"
+        ],
+        [
+          "SRV3",
+          "SIG"
+        ]
+      ]
+    },
+    {
+      "nom": "PWM_S4",
+      "type": "signal",
+      "protocole": "PWM",
+      "optionnel": false,
+      "noeuds": [
+        [
+          "FC1",
+          "PWM_S4"
+        ],
+        [
+          "SRV4",
+          "SIG"
+        ]
+      ]
+    }
+  ]
+}

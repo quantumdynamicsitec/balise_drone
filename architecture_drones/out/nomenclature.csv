@@ -1,0 +1,36 @@
+drone,ref,designation,role,optionnelle,statut_des_valeurs,note
+D1,BAT,Batterie LiPo 6S 5000 mAh,energie,0,hypothese,
+D1,ESC1,Variateur moteur (ESC) 60 A,propulsion,0,hypothese,
+D1,MOT1,Moteur brushless (helice),propulsion,0,hypothese,Courant porte par le variateur ; chiffres a confirmer sur la fiche du moteur retenu.
+D1,IMU1,IMU ICM-42688P (integree au controleur de vol),"acceleration et rotation, obligatoire au vol",0,hypothese,Puce lue sur la page ArduPilot de la SpeedyBee F405 Wing ; liaison SPI interne a la carte.
+D1,FC1,SpeedyBee F405 Wing (ArduPilot),controleur de vol,0,hypothese,"Numerotation SERIALn a confirmer (hw/model.py, FC_SERIAL)."
+D1,BECS,BEC servos 5 V,alimentation servos,0,hypothese,
+D1,GPS1,GPS u-blox M10 + boussole,positionnement du pilote automatique,0,hypothese,
+D1,RX1,"Recepteur ELRS 2,4 GHz",commande radio,0,hypothese,
+D1,PIT1,Capteur de vitesse air MS4525DO + pitot,vitesse air,0,hypothese,
+D1,BAL1,Balise ESP32 (signalement),signalement electronique,0,hypothese,"GPIO2 : voyant integre. Position : celle du controleur de vol (decision A-08, lot 4), sans GNSS propre."
+D1,LORA1,Heltec WiFi LoRa 32 V3 (liaison inter-drones),"liaison LoRa 869,525 MHz",0,hypothese,
+D1,SRV1,Servo aileron gauche,gouverne,0,hypothese,
+D1,SRV2,Servo aileron droit,gouverne,0,hypothese,
+D1,SRV3,Servo profondeur,gouverne,0,hypothese,
+D1,SRV4,Servo direction,gouverne,0,hypothese,
+D1,CONV1,"Convertisseur 6S vers 5,1 V 5 A (compagnon)",alimentation compagnon,0,hypothese,
+D1,PI1,Raspberry Pi 5 (compagnon),perception et planification,0,hypothese,Courants du Pi 5 avec le AI HAT+ en charge : hypothese a mesurer.
+D1,CAM1,Camera MIPI IMX219 (1080p),vision pour l'IA,0,hypothese,Alimentee par le connecteur CSI du Pi ; hypothese de budget du 25 novembre.
+D1,AIH1,AI HAT+ (Hailo-8L),acceleration de l'IA,0,hypothese,Alimentee par le Pi : son courant est compte dans celui du Pi 5.
+D2,BAT,Batterie LiPo 6S 8000 mAh,energie,0,hypothese,
+D2,ESC1,Variateur moteur (ESC) 60 A,propulsion,0,hypothese,
+D2,MOT1,Moteur brushless (helice),propulsion,0,hypothese,Courant porte par le variateur ; chiffres a confirmer sur la fiche du moteur retenu.
+D2,IMU1,IMU ICM-42688P (integree au controleur de vol),"acceleration et rotation, obligatoire au vol",0,hypothese,Puce lue sur la page ArduPilot de la SpeedyBee F405 Wing ; liaison SPI interne a la carte.
+D2,FC1,SpeedyBee F405 Wing (ArduPilot),controleur de vol,0,hypothese,"Numerotation SERIALn a confirmer (hw/model.py, FC_SERIAL)."
+D2,BECS,BEC servos 5 V,alimentation servos,0,hypothese,
+D2,GPS1,GPS u-blox M10 + boussole,positionnement du pilote automatique,0,hypothese,
+D2,RX1,"Recepteur ELRS 2,4 GHz",commande radio,0,hypothese,
+D2,PIT1,Capteur de vitesse air MS4525DO + pitot,vitesse air,0,hypothese,
+D2,BAL1,Balise ESP32 (signalement),signalement electronique,0,hypothese,"GPIO2 : voyant integre. Position : celle du controleur de vol (decision A-08, lot 4), sans GNSS propre."
+D2,LORA1,Heltec WiFi LoRa 32 V3 (liaison inter-drones),"liaison LoRa 869,525 MHz",0,hypothese,
+D2,SRV1,Servo aileron gauche,gouverne,0,hypothese,
+D2,SRV2,Servo aileron droit,gouverne,0,hypothese,
+D2,SRV3,Servo profondeur,gouverne,0,hypothese,
+D2,SRV4,Servo direction,gouverne,0,hypothese,
+D2,SRV5,Servo de largage,trappe d'eau,0,hypothese,

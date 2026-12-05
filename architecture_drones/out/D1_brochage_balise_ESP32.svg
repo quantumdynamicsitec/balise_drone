@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 236" width="860" height="236" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Balise ESP32 (signalement) : broches utilisees">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="24" font-size="15" font-weight="600" fill="#1f2937">Balise ESP32 (signalement) (BAL1) : broches utilisees</text>
+<text x="24" y="44" font-size="11" fill="#6b7280">Drone 1 (reconnaissance, SCOUT)</text>
+<text x="24" y="70" font-size="11" font-weight="600" fill="#1f2937">Broche</text>
+<text x="100" y="70" font-size="11" font-weight="600" fill="#1f2937">Fonction</text>
+<text x="270" y="70" font-size="11" font-weight="600" fill="#1f2937">Reseau</text>
+<text x="400" y="70" font-size="11" font-weight="600" fill="#1f2937">Relie a</text>
+<text x="570" y="70" font-size="11" font-weight="600" fill="#1f2937">Protocole</text>
+<text x="770" y="70" font-size="11" font-weight="600" fill="#1f2937">Niveau</text>
+<line x1="24" y1="76" x2="836" y2="76" stroke="#374151"/>
+<text x="24" y="96" font-size="11.5" fill="#1f2937">VIN</text>
+<text x="100" y="96" font-size="11.5" fill="#1f2937"></text>
+<text x="270" y="96" font-size="11.5" fill="#1f2937">5V_AV</text>
+<text x="400" y="96" font-size="11.5" fill="#1f2937">FC1.5V_OUT, GPS1.V, RX1.V</text>
+<text x="570" y="96" font-size="11.5" fill="#1f2937">alimentation</text>
+<text x="770" y="96" font-size="11.5" fill="#1f2937">5 V</text>
+<line x1="24" y1="104" x2="836" y2="104" stroke="#e5e7eb"/>
+<text x="24" y="122" font-size="11.5" fill="#1f2937">GPIO25</text>
+<text x="100" y="122" font-size="11.5" fill="#1f2937">UART1 RX (MAVLink, position)</text>
+<text x="270" y="122" font-size="11.5" fill="#1f2937">BAL_FC</text>
+<text x="400" y="122" font-size="11.5" fill="#1f2937">FC1.UART_BAL_TX</text>
+<text x="570" y="122" font-size="11.5" fill="#1f2937">MAVLink 2, 57600</text>
+<text x="770" y="122" font-size="11.5" fill="#1f2937">3.3 V</text>
+<line x1="24" y1="130" x2="836" y2="130" stroke="#e5e7eb"/>
+<text x="24" y="148" font-size="11.5" fill="#1f2937">GPIO2</text>
+<text x="100" y="148" font-size="11.5" fill="#1f2937">voyant integre</text>
+<text x="270" y="148" font-size="11.5" fill="#1f2937">non relie</text>
+<text x="400" y="148" font-size="11.5" fill="#1f2937"></text>
+<text x="570" y="148" font-size="11.5" fill="#1f2937"></text>
+<text x="770" y="148" font-size="11.5" fill="#1f2937">3.3 V</text>
+<line x1="24" y1="156" x2="836" y2="156" stroke="#e5e7eb"/>
+<text x="24" y="182" font-size="11" fill="#6b7280">BAL1.GPIO2 : broche de demarrage ; ne rien lui imposer au demarrage (voyant : sans effet).</text>
+<text x="24" y="222" font-size="11" fill="#6b7280">Genere par programme (hw/render.py) a partir de hw/model.py.</text>
+</svg>

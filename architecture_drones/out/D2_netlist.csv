@@ -1,0 +1,54 @@
+reseau,type,protocole,optionnel,piece,broche,sens,niveau_V
+VBAT,power,,0,BAT,V+,pwr_out,22.2
+VBAT,power,,0,ESC1,V_IN,pwr_in,22.2
+VBAT,power,,0,FC1,VBAT,pwr_in,22.2
+VBAT,power,,0,BECS,V_IN,pwr_in,22.2
+5V_AV,power,,0,FC1,5V_OUT,pwr_out,5.0
+5V_AV,power,,0,GPS1,V,pwr_in,5.0
+5V_AV,power,,0,RX1,V,pwr_in,5.0
+5V_AV,power,,0,PIT1,V,pwr_in,5.0
+5V_AV,power,,0,BAL1,VIN,pwr_in,5.0
+5V_AV,power,,0,LORA1,V,pwr_in,5.0
+5V_SRV,power,,0,BECS,V_OUT,pwr_out,5.0
+5V_SRV,power,,0,FC1,SRV_PWR,pwr_in,5.0
+5V_SRV,power,,0,SRV1,V,pwr_in,5.0
+5V_SRV,power,,0,SRV2,V,pwr_in,5.0
+5V_SRV,power,,0,SRV3,V,pwr_in,5.0
+5V_SRV,power,,0,SRV4,V,pwr_in,5.0
+5V_SRV,power,,0,SRV5,V,pwr_in,5.0
+GPS_TX,signal,u-blox UBX,0,GPS1,UART_TX,out,3.3
+GPS_TX,signal,u-blox UBX,0,FC1,UART_GPS_RX,in,3.3
+GPS_RX,signal,u-blox UBX,0,FC1,UART_GPS_TX,out,3.3
+GPS_RX,signal,u-blox UBX,0,GPS1,UART_RX,in,3.3
+I2C_SDA,signal,I2C,0,FC1,I2C_SDA,io,3.3
+I2C_SDA,signal,I2C,0,GPS1,SDA,io,3.3
+I2C_SDA,signal,I2C,0,PIT1,SDA,io,3.3
+I2C_SCL,signal,I2C,0,FC1,I2C_SCL,io,3.3
+I2C_SCL,signal,I2C,0,GPS1,SCL,io,3.3
+I2C_SCL,signal,I2C,0,PIT1,SCL,io,3.3
+RC_TX,signal,"MAVLink 2 (ELRS), 460800",0,RX1,UART_TX,out,3.3
+RC_TX,signal,"MAVLink 2 (ELRS), 460800",0,FC1,UART_RC_RX,in,3.3
+RC_RX,signal,"MAVLink 2 (ELRS), 460800",0,FC1,UART_RC_TX,out,3.3
+RC_RX,signal,"MAVLink 2 (ELRS), 460800",0,RX1,UART_RX,in,3.3
+LORA_TX,signal,"MAVLink 2, 115200",0,LORA1,GPIO6,out,3.3
+LORA_TX,signal,"MAVLink 2, 115200",0,FC1,UART_CMP_RX,in,3.3
+LORA_RX,signal,"MAVLink 2, 115200",0,FC1,UART_CMP_TX,out,3.3
+LORA_RX,signal,"MAVLink 2, 115200",0,LORA1,GPIO5,in,3.3
+BAL_FC,signal,"MAVLink 2, 57600",0,FC1,UART_BAL_TX,out,3.3
+BAL_FC,signal,"MAVLink 2, 57600",0,BAL1,GPIO25,in,3.3
+PWM_MOT,signal,PWM,0,FC1,PWM_MOT,out,3.3
+PWM_MOT,signal,PWM,0,ESC1,SIG,in,3.3
+MOT_PH,signal,puissance,0,ESC1,PHASES,io,0.0
+MOT_PH,signal,puissance,0,MOT1,PHASES,io,0.0
+IMU_SPI,signal,"SPI, interne a la carte",0,FC1,SPI_IMU,io,0.0
+IMU_SPI,signal,"SPI, interne a la carte",0,IMU1,SPI,io,0.0
+PWM_S1,signal,PWM,0,FC1,PWM_S1,out,3.3
+PWM_S1,signal,PWM,0,SRV1,SIG,in,3.3
+PWM_S2,signal,PWM,0,FC1,PWM_S2,out,3.3
+PWM_S2,signal,PWM,0,SRV2,SIG,in,3.3
+PWM_S3,signal,PWM,0,FC1,PWM_S3,out,3.3
+PWM_S3,signal,PWM,0,SRV3,SIG,in,3.3
+PWM_S4,signal,PWM,0,FC1,PWM_S4,out,3.3
+PWM_S4,signal,PWM,0,SRV4,SIG,in,3.3
+PWM_S5,signal,PWM,0,FC1,PWM_S5,out,3.3
+PWM_S5,signal,PWM,0,SRV5,SIG,in,3.3
